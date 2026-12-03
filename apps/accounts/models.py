@@ -2,27 +2,35 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.models import BaseUserManager
 from django.conf import settings
+from django.utils import timezone
 
 class UserManager(BaseUserManager):
+    use_in_migrations = True
 
-    def create_user(self, email, password=None, **extra):
+    def create_user(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError("Email required")
 
-        email = self.normalize_email(email)
-        user = self.model(email=email, **extra)
-        user.set_password(password) #Password is hashed
+        email = self.normalize_email(email.strip())
+        user = self.model(email=email, **extra_fields)
+        if password:
+            user.set_password(password)
+        else:
+            user.set_unusable_password()
         user.save(using=self._db)
-
         return user
 
-    def create_superuser(self, email, password= None, **extra):
-
-        extra.setdefault("is_staff", True)
-        extra.setdefault("is_superuser", True)
-        extra.setdefault("is_active", True)
-
-        return self.create_user(email, password, **extra)
+    def create_superuser(self, email, password=None, **extra_fields):
+        if not password:
+            raise ValueError("A password is required for a superuser")
+        if extra_fields.get("is_staff", True) is not True:
+            raise ValueError("Superusers must have is_staff=True")
+        if extra_fields.get("is_superuser", True) is not True:
+            raise ValueError("Superusers must have is_superuser=True")
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+        extra_fields.setdefault("is_active", True)
+        return self.create_user(email, password, **extra_fields)
 
 
 class User(AbstractUser):
@@ -37,10 +45,13 @@ class User(AbstractUser):
     username = None
     email = models.EmailField(unique=True)
     phone = models.CharField(max_length=50, blank=True)
-    role = models.CharField(max_length=50, choices=Role.choices) #the chosen role from Role class
-    USERNAME_FIELD = "email" #email is mandatory
-    REQUIRED_FIELDS = ["first_name", "last_name"] #full name is mandatory
-    objects = UserManager() #Object contains the user creating method. ex: User.objects.create_user(email= "Ouail@gmail.com", password= "qsd", role= User.Role.STUDENT), can also create admin user using User.objects.cretae_superuser(same_fields)
+    role = models.CharField(max_length=50, choices=Role.choices)
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = ["first_name", "last_name", "role"]
+    objects = UserManager()
+
+    def __str__(self):
+        return self.get_full_name() or self.email
 
 
 
@@ -65,6 +76,15 @@ class Notification(models.Model):
 
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"
     )
+
+    class Meta:
+        ordering = ("-created_at",)
+
+    def mark_read(self):
+        if not self.is_read:
+            self.is_read = True
+            self.read_at = timezone.now()
+            self.save(update_fields=["is_read", "read_at"])
 
 class AuditLog(models.Model):
 
@@ -110,3 +130,12 @@ class Favourite(models.Model):
 
     label = models.CharField(max_length=50)
     url = models.CharField(max_length=255)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("user", "url"), name="unique_favourite_url_per_user")
+        ]
+        ordering = ("label",)
+
+    def __str__(self):
+        return self.label

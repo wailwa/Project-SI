@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My shortcuts | London Student Living{% endblock %}
+{% block content %}
+<h2>My shortcuts</h2>
+<p>Save links to pages you use often.</p>
+<p><a href="{% url 'accounts:add_favourite' %}">Add a shortcut</a></p>
+{% if favourites %}
+  <ul>
+  {% for favourite in favourites %}
+    <li>
+      <a href="{{ favourite.url }}">{{ favourite.label }}</a>
+      <a href="{% url 'accounts:edit_favourite' favourite.pk %}">Edit</a>
+      <form method="post" action="{% url 'accounts:delete_favourite' favourite.pk %}" style="display:inline">
+        {% csrf_token %}<button type="submit">Remove</button>
+      </form>
+    </li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p>You have no shortcuts yet.</p>
+{% endif %}
+{% endblock %}

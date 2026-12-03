@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | London Student Living{% endblock %}
+{% block content %}
+<h2>{{ title }}</h2>
+<p>Use a path on this site (for example <code>/accounts/notifications/</code>) or a complete HTTP/HTTPS URL.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save shortcut</button>
+  <a href="{% url 'accounts:favourite_list' %}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Notifications | London Student Living{% endblock %}
+{% block content %}
+<h2>Notifications</h2>
+{% if notifications %}
+  <form method="post" action="{% url 'accounts:mark_all_notifications_read' %}">
+    {% csrf_token %}<button type="submit">Mark all as read</button>
+  </form>
+  <ul>
+  {% for notification in notifications %}
+    <li class="{% if not notification.is_read %}unread{% endif %}">
+      <strong>{{ notification.title }}</strong> ({{ notification.get_notification_type_display }})
+      <p>{{ notification.message }}</p>
+      <small>{{ notification.created_at }}</small>
+      {% if notification.link %}<p><a href="{{ notification.link }}">Open related page</a></p>{% endif %}
+      {% if not notification.is_read %}
+        <form method="post" action="{% url 'accounts:mark_notification_read' notification.pk %}">
+          {% csrf_token %}<button type="submit">Mark as read</button>
+        </form>
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p>You have no notifications.</p>
+{% endif %}
+{% endblock %}

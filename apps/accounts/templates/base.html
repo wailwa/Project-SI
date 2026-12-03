@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}London Student Living{% endblock %}</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #20242a; }
+    nav, .actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
+    main { border: 1px solid #ccd2d9; border-radius: 8px; padding: 1.25rem; }
+    label { display: block; margin-top: .75rem; font-weight: 600; }
+    input, button { font: inherit; padding: .4rem .6rem; }
+    input { max-width: 100%; }
+    .message { background: #edf5ff; padding: .6rem; }
+    .errorlist { color: #a21b1b; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ccd2d9; padding: .55rem; text-align: left; }
+    .unread { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header><h1>London Student Living</h1></header>
+  <nav aria-label="Account navigation">
+    {% if user.is_authenticated %}
+      <a href="{% url 'accounts:favourite_list' %}">My shortcuts</a>
+      <a href="{% url 'accounts:notification_list' %}">Notifications</a>
+      <span>{{ user.email }}</span>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">Sign in</a>
+      <a href="{% url 'accounts:register' %}">Create student account</a>
+    {% endif %}
+  </nav>
+  {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
