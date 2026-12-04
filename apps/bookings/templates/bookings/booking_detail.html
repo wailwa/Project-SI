@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.pk }} | London Student Living{% endblock %}
+{% block content %}
+<h2>Booking {{ booking.pk }}</h2>
+<p><strong>Student:</strong> {{ booking.application.student.user.get_full_name|default:booking.application.student.user.email }}</p>
+<p><strong>Application:</strong> <a href="{% url 'bookings:application_detail' booking.application.pk %}">{{ booking.application.pk }}</a></p>
+<p><strong>Dates:</strong> {{ booking.start_date }} to {{ booking.end_date }}</p>
+<p><strong>Status:</strong> {{ booking.get_status_display }}</p>
+<p>The accommodation unit has not been assigned in the current model yet.</p>
+<h3>Status history</h3>
+<ul>{% for event in booking.status_history.all %}<li>{{ event.changed_at }} — {{ event.old_status|default:"Created" }} → {{ event.get_new_status_display }}{% if event.comment %}: {{ event.comment }}{% endif %}</li>{% empty %}<li>No history recorded.</li>{% endfor %}</ul>
+{% endblock %}

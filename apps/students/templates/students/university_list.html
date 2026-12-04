@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Universities | London Student Living{% endblock %}
+{% block content %}
+<h2>Universities</h2>
+<p><a href="{% url 'students:university_create' %}">Add university</a></p>
+<ul>{% for university in universities %}<li>{{ university.name }}{% if university.website %} — <a href="{{ university.website }}">Website</a>{% endif %} — <a href="{% url 'students:university_update' university.pk %}">Edit</a></li>{% empty %}<li>No universities recorded.</li>{% endfor %}</ul>
+{% endblock %}

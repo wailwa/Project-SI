@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Students | London Student Living{% endblock %}
+{% block content %}
+<h2>Students</h2>
+<form method="get"><label for="q">Search</label><input id="q" name="q" value="{{ query }}"><button type="submit">Search</button></form>
+<ul>
+{% for student in students %}
+  <li><a href="{% url 'students:student_detail' student.pk %}">{{ student.user.get_full_name|default:student.user.email }}</a> — {{ student.university|default:"University not set" }}</li>
+{% empty %}<li>No student profiles found.</li>{% endfor %}
+</ul>
+{% endblock %}

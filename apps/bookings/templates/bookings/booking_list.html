@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Bookings | London Student Living{% endblock %}
+{% block content %}
+<h2>Bookings</h2>
+<ul>{% for booking in bookings %}<li><a href="{% url 'bookings:booking_detail' booking.pk %}">Booking {{ booking.pk }}</a> — {{ booking.application.student.user.get_full_name|default:booking.application.student.user.email }} — {{ booking.start_date }} to {{ booking.end_date }} — {{ booking.get_status_display }}</li>{% empty %}<li>No bookings recorded.</li>{% endfor %}</ul>
+<p>Booking creation is not available until a bookable accommodation unit is connected to the booking model.</p>
+{% endblock %}

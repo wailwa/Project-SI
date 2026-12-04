@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My student profile | London Student Living{% endblock %}
+{% block content %}
+<h2>My student profile</h2>
+<p><strong>Name:</strong> {{ profile.user.get_full_name|default:profile.user.email }}</p>
+<p><strong>University:</strong> {{ profile.university|default:"Not provided" }}</p>
+<p><strong>Student number:</strong> {{ profile.student_number|default:"Not provided" }}</p>
+<p><strong>Programme:</strong> {{ profile.programme|default:"Not provided" }}</p>
+<p><strong>Academic period:</strong> {{ profile.academic_period|default:"Not provided" }}</p>
+<p><strong>Intended arrival:</strong> {{ profile.intended_arrival|default:"Not provided" }}</p>
+<p><a href="{% url 'students:profile_update' %}">Edit profile</a></p>
+<p><a href="{% url 'students:document_list' %}">My supporting documents</a></p>
+{% endblock %}

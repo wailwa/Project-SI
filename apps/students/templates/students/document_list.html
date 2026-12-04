@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}My documents | London Student Living{% endblock %}
+{% block content %}
+<h2>My supporting documents</h2>
+<p><a href="{% url 'students:document_upload' %}">Upload a document</a></p>
+<ul>{% for document in documents %}<li><a href="{% url 'students:document_download' document.pk %}">{{ document.document_type }}</a> — {{ document.get_status_display }} — uploaded {{ document.uploaded_at }}</li>{% empty %}<li>No documents uploaded.</li>{% endfor %}</ul>
+{% endblock %}

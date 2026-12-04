@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Application {{ application.pk }} | London Student Living{% endblock %}
+{% block content %}
+<h2>Application {{ application.pk }}</h2>
+<p><strong>Student:</strong> {{ application.student.user.get_full_name|default:application.student.user.email }}</p>
+<p><strong>Status:</strong> {{ application.get_status_display }}</p>
+<p><strong>Arrival:</strong> {{ application.arrival_date }} | <strong>Requested stay:</strong> {{ application.start_date }} to {{ application.end_date }}</p>
+<p><strong>Budget:</strong> {{ application.budget|default:"Not provided" }}</p>
+<p><strong>Preferences:</strong> {{ application.preferences|default:"None provided" }}</p>
+<p><strong>Staff comment:</strong> {{ application.comment|default:"None" }}</p>
+<p><strong>Decision reason:</strong> {{ application.decision_reason|default:"Not decided" }}</p>
+<h3>Ranked choices</h3>
+{% if application.status == "INCOMPLETE" %}<p><a href="{% url 'bookings:application_choice_add' application.pk %}">Add a choice</a></p>{% endif %}
+<ol>{% for choice in application.choices.all %}<li>{{ choice.preference }}{% if application.status == "INCOMPLETE" %} — <a href="{% url 'bookings:application_choice_update' application.pk choice.pk %}">Edit</a> <form method="post" action="{% url 'bookings:application_choice_delete' application.pk choice.pk %}" style="display:inline">{% csrf_token %}<button type="submit">Remove</button></form>{% endif %}</li>{% empty %}<li>No choices recorded.</li>{% endfor %}</ol>
+<h3>Guarantors</h3>
+{% if application.status == "INCOMPLETE" %}<p><a href="{% url 'bookings:application_guarantor_add' application.pk %}">Add guarantor</a> · <a href="{% url 'bookings:application_guarantor_attach' application.pk %}">Link existing guarantor</a></p>{% endif %}
+<ul>{% for link in application.guarantor_links.all %}<li>{{ link.guarantor.name }} — {{ link.get_status_display }}{% if user.role != "STUDENT" %} — <a href="{% url 'bookings:application_guarantor_review' application.pk link.pk %}">Review</a>{% endif %}</li>{% empty %}<li>No guarantor linked.</li>{% endfor %}</ul>
+{% if user.role == "STUDENT" and application.status == "INCOMPLETE" %}
+  <p><a href="{% url 'bookings:application_update' application.pk %}">Edit draft</a></p>
+  <form method="post" action="{% url 'bookings:application_submit' application.pk %}">{% csrf_token %}<button type="submit">Submit for review</button></form>
+{% elif user.role != "STUDENT" %}
+  <p><a href="{% url 'bookings:application_review' application.pk %}">Review application</a></p>
+{% endif %}
+<h3>Status history</h3>
+<ul>{% for event in application.status_history.all %}<li>{{ event.changed_at }} — {{ event.old_status|default:"Created" }} → {{ event.get_new_status_display }}{% if event.comment %}: {{ event.comment }}{% endif %}</li>{% empty %}<li>No history.</li>{% endfor %}</ul>
+{% if application.booking %}<p><a href="{% url 'bookings:booking_detail' application.booking.pk %}">View booking</a></p>{% endif %}
+{% endblock %}

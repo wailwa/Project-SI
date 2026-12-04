@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Guarantors | London Student Living{% endblock %}
+{% block content %}
+<h2>Guarantors</h2>
+<p><a href="{% url 'students:guarantor_create' %}">Add guarantor</a></p>
+<ul>{% for guarantor in guarantors %}<li>{{ guarantor.name }} — {{ guarantor.email }} — <a href="{% url 'students:guarantor_update' guarantor.pk %}">Edit</a></li>{% empty %}<li>No guarantors recorded.</li>{% endfor %}</ul>
+{% endblock %}

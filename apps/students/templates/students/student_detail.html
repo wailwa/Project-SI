@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Student profile | London Student Living{% endblock %}
+{% block content %}
+<h2>{{ profile.user.get_full_name|default:profile.user.email }}</h2>
+<p>{{ profile.user.email }} · {{ profile.user.phone }}</p>
+<p>University: {{ profile.university|default:"Not provided" }}</p>
+<p>Student number: {{ profile.student_number|default:"Not provided" }}</p>
+<h3>Documents</h3>
+<ul>{% for document in profile.documents.all %}<li><a href="{% url 'students:document_download' document.pk %}">{{ document.document_type }}</a> — {{ document.get_status_display }}</li>{% empty %}<li>No documents uploaded.</li>{% endfor %}</ul>
+<h3>Applications</h3>
+<ul>{% for application in profile.applications.all %}<li><a href="{% url 'bookings:application_detail' application.pk %}">Application {{ application.pk }}</a> — {{ application.get_status_display }}</li>{% empty %}<li>No applications yet.</li>{% endfor %}</ul>
+{% endblock %}

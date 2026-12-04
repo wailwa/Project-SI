@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Applications | London Student Living{% endblock %}
+{% block content %}
+<h2>Applications</h2>
+{% if user.role == "STUDENT" %}<p><a href="{% url 'bookings:application_create' %}">Start an application</a></p>{% endif %}
+<ul>
+{% for application in applications %}
+  <li><a href="{% url 'bookings:application_detail' application.pk %}">Application {{ application.pk }}</a> — {{ application.student.user.get_full_name|default:application.student.user.email }} — {{ application.get_status_display }} — {{ application.submitted_at }}</li>
+{% empty %}<li>No applications found.</li>{% endfor %}
+</ul>
+{% endblock %}

@@ -1,3 +1,6 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Document, Guarantor, StudentProfile, University
+
+
+admin.site.register([StudentProfile, University, Guarantor, Document])

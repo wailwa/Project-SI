@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Document review | London Student Living{% endblock %}
+{% block content %}
+<h2>Document review queue</h2>
+<ul>{% for document in documents %}<li><a href="{% url 'students:document_download' document.pk %}">{{ document.document_type }}</a> — {% if document.student %}{{ document.student.user.email }}{% else %}Guarantor: {{ document.guarantor }}{% endif %} — {{ document.get_status_display }} — <a href="{% url 'students:document_review' document.pk %}">Review</a></li>{% empty %}<li>No documents to review.</li>{% endfor %}</ul>
+{% endblock %}
